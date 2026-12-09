@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selector de pines GPIO para ESP32, S3 y C3 | Lasso-Tech</title>
+<meta name="description" content="Encuentra GPIO para ADC con Wi-Fi, PWM, I²C, SPI y UART en ESP32, ESP32-S3 y ESP32-C3. Revisa pines de arranque y restricciones por placa.">
+<style>
+:root{color-scheme:dark;--lt-acc:#ffcd05;--lt-acc-h:#fcb424;--lt-ink:#f3f5f7;--lt-mut:#b9c0cb;--lt-onacc:#0a0500;--line:#34323a;--panel:#15151c}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:1rem}
+body{margin:0;background:#0a0500;color:var(--lt-ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--lt-acc);text-underline-offset:.25em}
+.wrap{width:min(1240px,calc(100% - 64px));margin-inline:auto}
+.top,.bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:22px;border-bottom:1px solid var(--line)}
+.brand{color:var(--lt-ink);text-decoration:none;font-weight:850;letter-spacing:.13em}
+.brand b{color:var(--lt-acc);margin-right:.3em}
+nav{display:flex;gap:24px}nav a{color:var(--lt-mut);font-size:.9rem}
+.hero{padding:64px 0 54px;background:radial-gradient(ellipse at 90% 50%,#ffcd0515,transparent 48%)}
+.scope{font:700 .83rem/1.5 ui-monospace,monospace;letter-spacing:.12em;color:var(--lt-mut)}
+.scope span,h1 em{color:var(--lt-acc)}
+h1{font-size:clamp(2.6rem,6.4vw,5.2rem);line-height:1;letter-spacing:-.06em;margin:16px 0 22px}
+h1 em{font-style:normal}
+.hero>p:last-child{max-width:610px;color:var(--lt-mut);font-size:1.12rem;margin:0}
+.workspace{display:grid;grid-template-columns:minmax(310px, .84fr) minmax(0, 1.16fr);gap:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.5vw,28px);min-width:0}
+.results{min-height:400px}
+h2{font-size:clamp(1.24rem,2vw,1.6rem);margin:0 0 16px;letter-spacing:-.025em}
+h3{margin:0;font-size:1rem}
+label,legend{font-weight:650}
+small,.muted{color:var(--lt-mut)}
+.hint{margin:.45rem 0 .7rem;font-size:.88rem}
+input,select,button{font:inherit;border-radius:7px;border:1px solid #585762;background:#101016;color:var(--lt-ink);min-height:42px}
+input:not([type=checkbox]),select{width:100%;padding:.5rem .65rem}
+input[type=checkbox]{accent-color:var(--lt-acc);min-height:0;width:18px;height:18px;flex:none;margin:0}
+button{cursor:pointer;padding:.45rem .8rem;font-weight:700}
+button:hover{border-color:var(--lt-acc)}
+:focus-visible{outline:2px solid var(--lt-acc);outline-offset:3px}
+fieldset{border:0;border-top:1px solid var(--line);padding:10px 0 12px;margin:18px 0 0}
+legend{padding-right:8px}
+.check{display:flex;align-items:center;gap:.55rem;margin:.45rem 0;font-size:.9rem;font-weight:500}
+.section-head,.add{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.section-head h2{margin:0}.section-head h3{min-width:0}
+form .section-head{margin-top:20px}
+.text-button{border:0;background:transparent;color:var(--lt-acc);font-size:.86rem;padding:0}
+#signals{list-style:none;padding:0;margin:8px 0}
+#signals li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:.45rem 0;border-top:1px solid var(--line);font-size:.89rem}
+#signals input{width:4.2rem}
+.advanced{margin:18px 0}
+.primary{width:100%;display:flex;align-items:center;justify-content:space-between;background:var(--lt-acc);color:var(--lt-onacc);border-color:transparent;padding:.7rem .9rem}
+.primary:hover{background:var(--lt-acc-h)}
+.reference,.guide,#fuentes{margin-top:34px}
+.reference input{max-width:200px}
+.reference label{display:flex;align-items:center;gap:.6rem}
+.scroll{overflow:auto;max-height:430px}
+table{border-collapse:collapse;width:100%;text-align:left}
+th,td{padding:.62rem .55rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--lt-ink);font-size:.82rem}
+td{font-size:.9rem;color:var(--lt-mut)}
+td:first-child{color:var(--lt-ink);font-weight:650}
+.gpio{font:700 .9rem ui-monospace,monospace;color:var(--lt-acc);white-space:nowrap}
+.notice{border-left:3px solid var(--lt-acc);background:#ffcd0510;padding:.75rem 1rem;color:var(--lt-ink)}
+.guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.guide article{border-top:1px solid var(--line);padding-top:14px}
+.guide p,.sources{color:var(--lt-mut)}
+.sources{padding-left:1.2rem}
+.bottom{margin-top:38px;border-top:1px solid var(--line);border-bottom:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}.results{min-height:0}}
+@media(max-width:570px){.wrap{width:calc(100% - 28px)}.top,.bottom,.reference .section-head{align-items:flex-start;flex-direction:column}.hero{padding:36px 0}.guide-grid{grid-template-columns:1fr;gap:4px}.reference .scroll table{min-width:465px}.results td,.results th{padding-inline:.25rem}.scope{letter-spacing:.05em}}
+</style>
+
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Selector de pines GPIO para ESP32","description":"Planificador de GPIO por placa y función para ESP32, ESP32-S3 y ESP32-C3.","applicationCategory":"DeveloperApplication","operatingSystem":"Cualquier sistema con navegador","inLanguage":"es","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"Lasso-Tech","url":"https://lasso-tech.com/"}}</script>
+</head>
+<body><div class="lt-page">
+<header class="top wrap"><a class="brand" href="https://lasso-tech.com/"><b>▦</b> LASSO-TECH</a><nav aria-label="En esta página"><a href="#referencia">Referencia de GPIO</a><a href="#fuentes">Fuentes</a></nav></header>
+<main class="wrap">
+<section class="hero" aria-labelledby="title">
+<p class="scope">ESP32 <span>·</span> ESP32-S3 <span>·</span> ESP32-C3</p>
+<h1 id="title">Selector de pines<br><em>GPIO para ESP32</em></h1>
+<p>Elige tu placa y las señales de tu proyecto. Obtén una asignación de GPIO sin duplicados y revisa las restricciones antes de diseñar el esquema.</p>
+</section>
+<noscript><p class="notice">Activa JavaScript para calcular asignaciones. La guía y las fuentes siguen disponibles más abajo.</p></noscript>
+<div class="workspace">
+<form id="planner" class="panel" aria-labelledby="form-title">
+<h2 id="form-title">Configura tu proyecto</h2>
+<label for="board">Placa o perfil</label>
+<select id="board"></select>
+<p class="muted hint" id="board-note"></p>
+<div class="field" id="physical-field" hidden><label for="physical">GPIO visibles en tu placa</label><input id="physical" placeholder="Ej. 2, 4, 5, 16-19, 21-23, 32-35" aria-describedby="physical-hint"><p class="hint muted" id="physical-hint">Indica los números GPIO del conector. Puedes usar listas y rangos.</p></div>
+<fieldset><legend>Funciones que quieres conservar</legend>
+<label class="check"><input type="checkbox" id="wifi" checked> Wi-Fi activo durante las lecturas ADC</label>
+<label class="check"><input type="checkbox" id="serial" checked> UART0 del puente USB–serie</label>
+<label class="check" id="usb-line"><input type="checkbox" id="usb" checked> USB nativo / USB Serial-JTAG</label>
+<label class="check"><input type="checkbox" id="jtag"> JTAG por pines externos</label>
+</fieldset>
+<label for="reserved">GPIO que ya estás usando <small>(opcional)</small></label><input id="reserved" placeholder="Ej. 16, 17, 25-27">
+<div class="section-head"><h3>Señales y periféricos</h3><button class="text-button" id="example" type="button">Cargar ejemplo</button></div>
+<ul id="signals"></ul>
+<div class="add"><label for="kind" class="sr">Tipo de señal</label><select id="kind"></select><button id="add" type="button">Agregar</button></div>
+<label class="check advanced"><input type="checkbox" id="conditional"> Incluir pines que requieren revisar el arranque o la placa</label>
+<button class="primary" type="submit">Recomendar pines <span aria-hidden="true">→</span></button>
+</form>
+<section class="panel results" aria-labelledby="result-title">
+<div class="section-head"><h2 id="result-title">Asignación propuesta</h2><button type="button" id="copy" hidden>Copiar</button></div>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="result"></div>
+</section>
+</div>
+<section class="panel reference" id="referencia" aria-labelledby="ref-title">
+<div class="section-head"><h2 id="ref-title">Referencia de GPIO</h2><label for="filter">Filtrar <input id="filter" type="search" placeholder="GPIO 34, ADC1, USB…"></label></div>
+<p id="ref-note" class="muted">Capacidades y restricciones del perfil seleccionado.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Tabla de GPIO"><table><thead><tr><th scope="col">GPIO</th><th scope="col">Capacidades</th><th scope="col">Disponibilidad y restricciones</th></tr></thead><tbody id="pin-table"></tbody></table></div>
+</section>
+<section class="guide" aria-labelledby="guide-title"><h2 id="guide-title">Cómo elegir GPIO en ESP32</h2>
+<div class="guide-grid">
+<article><h3>ADC y Wi-Fi</h3><p>Para lecturas analógicas con Wi-Fi, el selector usa ADC1. En el ESP32 clásico, el Wi-Fi comparte ADC2. En el ESP32-S3 reservamos ADC2 con Wi-Fi como criterio conservador. En el ESP32-C3, ADC2 queda fuera por la limitación de hardware documentada para lecturas oneshot.</p></article>
+<article><h3>Pines de arranque y solo entrada</h3><p>Los pines de strapping leen niveles durante el reinicio. Una resistencia o un periférico conectado puede alterar ese estado. En el ESP32 clásico, GPIO34 a GPIO39 son solo entrada y carecen de pull-up y pull-down internos. La placa puede exponer solo parte de ese grupo.</p></article>
+<article><h3>Asignación de buses en firmware</h3><p>Configura el mapeo de I²C, SPI y UART explícitamente en tu código. Verifica las resistencias de pull-up de I²C, la ruta IO MUX si necesitas SPI rápido y los recursos del periférico para tu frecuencia y modo de trabajo.</p></article>
+</div>
+<p class="notice">Contrasta la propuesta con el esquemático de tu placa, los niveles de señal y el estado durante el reset. El selector evalúa GPIO. La temporización, calibración analógica, asignación de controladores y circuitos externos se revisan en el diseño.</p>
+</section>
+<section id="fuentes" aria-labelledby="sources-title"><h2 id="sources-title">Documentación oficial de Espressif</h2>
+<ul class="sources">
+<li><strong>ESP32</strong> <a href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html">DevKitC V4</a> · <a href="https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32/api-reference/peripherals/gpio.html">GPIO</a> · <a href="https://docs.espressif.com/projects/esp-faq/en/latest/software-framework/peripherals/adc.html">ADC y Wi-Fi</a> · <a href="https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf">Datasheet</a></li>
+<li><strong>ESP32-S3</strong> <a href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html">DevKitC-1</a> · <a href="https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/api-reference/peripherals/gpio.html">GPIO</a> · <a href="https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/api-reference/peripherals/adc_oneshot.html">ADC oneshot</a> · <a href="https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html#adc">Diseño ADC</a> · <a href="https://documentation.espressif.com/esp32_s3_datasheet_en.pdf">Datasheet</a></li>
+<li><strong>ESP32-C3</strong> <a href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c3/esp32-c3-devkitm-1/user_guide.html">DevKitM-1</a> · <a href="https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32c3/api-reference/peripherals/gpio.html">GPIO</a> · <a href="https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32c3/api-reference/peripherals/adc_oneshot.html">ADC oneshot</a></li>
+</ul></section>
+</main>
+<footer class="wrap bottom"><span>Una herramienta de Lasso-Tech</span><a href="https://lasso-tech.com/contacto/">Consultar por desarrollo electrónico</a></footer>
+</div><script>
+'use strict';
+
+const GPIO = (() => {
+  const range = (a, b) => Array.from({length: b - a + 1}, (_, i) => a + i);
+  const classic = [...range(0, 19), 21, 22, 23, 25, 26, 27, ...range(32, 39)];
+  const s3 = [...range(0, 21), ...range(26, 48)];
+  const classicHeader = classic.filter(n => n !== 37 && n !== 38);
+  const s3Header = [...range(0, 21), ...range(35, 48)];
+  const c3Header = [...range(0, 10), 18, 19, 20, 21];
+
+  const chips = {
+    classic: {physical: classic, flash: range(6,11), strap: [0,2,5,12,15], input: range(34,39),
+      adc1: [36,37,38,39,32,33,34,35], adc2: [4,0,2,15,13,12,14,27,25,26],
+      dac: [25,26], uart: [1,3], usb: [], jtag: [12,13,14,15],
+      strapDetails: {0:'GPIO0 bajo al reset puede seleccionar modo de descarga.',12:'GPIO12 puede seleccionar la tensión de VDD_SDIO al reset.'},
+      prefer: {SDA:21,SCL:22,SCK:18,MOSI:23,MISO:19,CS:5}},
+    s3: {physical:s3, flash:range(26,32), strap:[0,3,45,46], input:[],
+      adc1:range(1,10), adc2:range(11,20), dac:[], uart:[43,44], usb:[19,20], jtag:[39,40,41,42],
+      strapDetails:{0:'GPIO0 participa en la selección del modo de arranque.',45:'GPIO45 puede seleccionar la tensión de VDD_SPI al reset.',46:'GPIO46 participa en la configuración de arranque.'}, prefer:{}},
+    c3: {physical:range(0,21), flash:range(12,17), strap:[2,8,9], input:[],
+      adc1:range(0,4),adc2:[5],dac:[],uart:[21,20],usb:[18,19],jtag:[4,5,6,7],
+      strapDetails:{9:'GPIO9 está conectado al botón BOOT.'},prefer:{}}
+  };
+  const boards = {
+    wroom: {name:'ESP32 DevKitC V4 · WROOM', chip:'classic', header:classicHeader, boot:0, note:'Perfil oficial para la familia de módulos ESP32-WROOM en DevKitC V4.'},
+    clone: {name:'ESP32 DevKit V1 / clon · WROOM', chip:'classic', header:[], boot:0, note:'Perfil configurable para ESP32 clásico con WROOM. Confirma el módulo y los GPIO rotulados. Revisa LED, BOOT y otros circuitos en el esquema de tu placa.'},
+    wrover: {name:'ESP32 DevKitC V4 · WROVER',chip:'classic',header:classicHeader,blocked:[16,17],boot:0,note:'GPIO16 y GPIO17 se reservan para el módulo WROVER.'},
+    s3quad: {name:'ESP32-S3 DevKitC-1 v1.1 · memoria no octal',chip:'s3',header:s3Header,led:38,boot:0,note:'Elige este perfil solo si confirmaste que el módulo carece de flash y PSRAM octales.'},
+    s3octal: {name:'ESP32-S3 DevKitC-1 v1.1 · octal o sin confirmar',chip:'s3',header:s3Header,blocked:[35,36,37],led:38,boot:0,note:'Reserva GPIO35 a GPIO37 para cubrir las variantes con memoria octal.'},
+    s3initial: {name:'ESP32-S3 DevKitC-1 inicial · perfil conservador',chip:'s3',header:s3Header,blocked:[35,36,37],led:48,boot:0,note:'LED RGB en GPIO48. GPIO35 a GPIO37 se reservan para cubrir las variantes con memoria octal.'},
+    c3: {name:'ESP32-C3 DevKitM-1',chip:'c3',header:c3Header,led:8,boot:9,note:'El puente USB–serie usa UART0. Los GPIO18 y GPIO19 permiten usar USB Serial-JTAG mediante conexión externa.'}
+  };
+  const types = {
+    adc:{name:'Entrada analógica (ADC)', signals:[['ADC','adc']]},
+    in:{name:'Entrada digital', signals:[['IN','in']]},
+    pull:{name:'Entrada con pull interno',signals:[['IN','pull']]},
+    out:{name:'Salida digital', signals:[['OUT','out']]},
+    pwm:{name:'Salida PWM', signals:[['PWM','out']]},
+    i2c:{name:'Bus I²C', signals:[['SDA','out'],['SCL','out']]},
+    spi:{name:'Bus SPI (4 señales)', signals:[['SCK','out'],['MOSI','out'],['MISO','in'],['CS','out']]},
+    uart:{name:'UART (TX y RX)', signals:[['TX','out'],['RX','in']]},
+    dac:{name:'Salida analógica (DAC)', signals:[['DAC','dac']]}
+  };
+
+  function parseList(value) {
+    if (!value.trim()) return [];
+    const numbers = new Set();
+    for (const token of value.trim().split(/[\s,;]+/)) {
+      const match = /^(?:GPIO)?(\d{1,2})(?:-(?:GPIO)?(\d{1,2}))?$/i.exec(token);
+      if (!match) throw new Error('Usa números separados por comas o rangos como 16-19.');
+      const low = Number(match[1]);
+      const high = Number(match[2] ?? match[1]);
+      if (low > high || high > 48) throw new Error('Ingresa rangos ascendentes entre 0 y 48.');
+      for (const n of range(low, high)) numbers.add(n);
+    }
+    return [...numbers];
+  }
+
+  function pinProfile(boardId, settings) {
+    const board = boards[boardId];
+    const chip = chips[board.chip];
+    const header = boardId === 'clone' ? settings.physical : board.header;
+    return chip.physical.map(n => {
+      const adc1 = chip.adc1.indexOf(n);
+      const adc2 = chip.adc2.indexOf(n);
+      const adc = adc1 >= 0 ? 'ADC1_CH' + adc1 : adc2 >= 0 ? 'ADC2_CH' + adc2 : '';
+      const inputOnly = chip.input.includes(n);
+      const dac = chip.dac.indexOf(n);
+      const unavailable = [];
+      const caution = [];
+      if (!header.includes(n)) unavailable.push('Fuera del conector del perfil.');
+      if (chip.flash.includes(n)) unavailable.push('Bus de memoria flash/PSRAM.');
+      if (board.blocked?.includes(n)) unavailable.push('Reservado para memoria según el módulo.');
+      if (settings.reserved.includes(n)) unavailable.push('Ya reservado en tu proyecto.');
+      if (chip.strap.includes(n)) caution.push('Strapping. Verifica el nivel al reiniciar.', chip.strapDetails[n]);
+      if (board.boot === n) caution.push('Conectado a BOOT o al circuito de autoarranque.');
+      if (board.chip === 's3' && boardId !== 's3quad' && [47,48].includes(n)) {
+        caution.push('GPIO47/48 pueden operar a 1,8 V en variantes con VDD_SPI de 1,8 V. Verifica el módulo.');
+      }
+      if (board.led === n) caution.push('Conectado al LED RGB de la placa.');
+      if (chip.uart.includes(n)) (settings.serial ? unavailable : caution).push('Conectado al puente USB–serie (UART0).');
+      if (chip.usb.includes(n)) (settings.usb ? unavailable : caution).push('Pin de USB nativo / Serial-JTAG.');
+      if (chip.jtag.includes(n) && settings.jtag) unavailable.push('Reservado para JTAG externo.');
+      const adcBlock = adc2 < 0 ? '' : board.chip === 'c3'
+        ? 'ADC2 excluido por la limitación de lecturas oneshot del ESP32-C3.'
+        : settings.wifi ? (board.chip === 'classic' ? 'ADC2 en conflicto con Wi-Fi.' : 'ADC2 excluido con Wi-Fi por criterio conservador.') : '';
+      const adcNote = board.chip === 's3' && adc ? 'Consulta el requisito de tensión ADC de Espressif durante el encendido.' : '';
+      return {n, adc, dac, inputOnly, unavailable, caution:caution.filter(Boolean), adcBlock, adcNote,
+        irqNote: board.chip === 'classic' && [36,39].includes(n) ? 'Para interrupciones en GPIO36/39, consulta la errata ESP32 GPIO-3.11.' : '',
+        adcExcluded: adc && board.chip === 'classic' && n === 0 && boardId !== 'clone' ? 'GPIO0 no se ofrece para ADC en DevKitC por el circuito de autoprogramación.' : ''};
+    });
+  }
+
+  function recommend(boardId, settings, requests) {
+    const pins = pinProfile(boardId, settings);
+    const chip = chips[boards[boardId].chip];
+    const signals = requests.flatMap((request, group) =>
+      types[request.kind].signals.map(([name, use]) => ({name, use, group, kind:request.kind})));
+    const eligible = (pin, use) => !pin.unavailable.length &&
+      (settings.conditional || !pin.caution.length) &&
+      (use !== 'adc' || (pin.adc && !pin.adcBlock && !pin.adcExcluded)) &&
+      (use !== 'dac' || pin.dac >= 0) &&
+      (!['out','pull'].includes(use) || !pin.inputOnly);
+
+    for (const signal of signals) {
+      const rank = pin => pin.caution.length * 100
+        + (signal.use === 'adc' && pin.adc.startsWith('ADC2') ? 25 : 0)
+        + (signal.use !== 'adc' && pin.adc ? 8 : 0)
+        + (signal.use !== 'dac' && pin.dac >= 0 ? 5 : 0)
+        + (signal.use === 'in' && !pin.inputOnly ? 3 : 0)
+        - (chip.prefer[signal.name] === pin.n ? 6 : 0);
+      signal.options = pins.filter(pin => eligible(pin, signal.use))
+        .sort((a,b) => rank(a) - rank(b) || a.n - b.n);
+    }
+
+    // Search augmenting paths so scarcity never creates a false "no pin" result.
+    // Try unused pins first to keep existing preferences when no reassignment is needed.
+    const owner = new Map();
+    function place(signal, seen) {
+      const free = signal.options.find(pin => !owner.has(pin.n) && !seen.has(pin.n));
+      if (free) {
+        owner.set(free.n, signal);
+        return true;
+      }
+      for (const pin of signal.options) {
+        if (seen.has(pin.n)) continue;
+        seen.add(pin.n);
+        if (place(owner.get(pin.n), seen)) {
+          owner.set(pin.n, signal);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    const order = [...signals].sort((a,b) => a.options.length - b.options.length);
+    for (const signal of order) place(signal, new Set());
+    for (const pin of pins) {
+      const signal = owner.get(pin.n);
+      if (signal) signal.pin = pin;
+    }
+    for (const signal of signals) {
+      signal.alternatives = signal.options.filter(pin => !owner.has(pin.n)).slice(0,3);
+    }
+    return signals;
+  }
+
+  return {boards, chips, types, parseList, pinProfile, recommend};
+})();
+
+if (typeof module !== 'undefined') module.exports = GPIO;
+</script>
+<script>
+'use strict';
+
+const byId = id => document.getElementById(id);
+const board = byId('board');
+const kind = byId('kind');
+const status = byId('status');
+const result = byId('result');
+const copy = byId('copy');
+const requests = [];
+let copiedText = '';
+
+function node(tag, value, className) {
+  const item = document.createElement(tag);
+  if (value) item.textContent = value;
+  if (className) item.className = className;
+  return item;
+}
+
+function appendOptions(select, options, key) {
+  for (const [value, entry] of Object.entries(options)) {
+    select.add(new Option(entry[key], value));
+  }
+}
+
+appendOptions(board, GPIO.boards, 'name');
+appendOptions(kind, GPIO.types, 'name');
+
+function settings() {
+  return {
+    physical: board.value === 'clone' ? GPIO.parseList(byId('physical').value) : [],
+    reserved: GPIO.parseList(byId('reserved').value),
+    wifi: byId('wifi').checked,
+    serial: byId('serial').checked,
+    usb: byId('usb').checked,
+    jtag: byId('jtag').checked,
+    conditional: byId('conditional').checked
+  };
+}
+
+function pinNotes(pin) {
+  return [...pin.unavailable, ...pin.caution, pin.adcBlock, pin.adcExcluded, pin.adcNote, pin.irqNote].filter(Boolean);
+}
+
+function reference(config) {
+  const table = byId('pin-table');
+  table.replaceChildren();
+  const query = byId('filter').value.toLocaleLowerCase('es').trim().replace(/gpio\s+(?=\d)/g, 'gpio');
+  const pins = GPIO.pinProfile(board.value, config);
+  for (const pin of pins) {
+    const capabilities = [pin.inputOnly ? 'Solo entrada · sin pull interno' : 'Entrada / salida',
+      pin.adc, pin.dac >= 0 ? 'DAC' + (pin.dac + 1) : ''].filter(Boolean).join(' · ');
+    const notes = pinNotes(pin).join(' ');
+    if (!('gpio' + pin.n + ' ' + capabilities + ' ' + notes).toLocaleLowerCase('es').includes(query)) continue;
+    const row = node('tr');
+    row.append(node('th', 'GPIO ' + pin.n, 'gpio'), node('td', capabilities), node('td', notes || 'Disponible'));
+    row.firstChild.scope = 'row';
+    table.append(row);
+  }
+  if (!table.children.length) {
+    const row = table.insertRow();
+    const cell = row.insertCell();
+    cell.colSpan = 3;
+    cell.textContent = 'Sin GPIO que coincidan con el filtro.';
+  }
+}
+
+function labelSignal(signal, all) {
+  const label = GPIO.types[signal.kind].name;
+  const duplicates = requests.filter(request => request.kind === signal.kind).length;
+  const index = requests.slice(0,signal.group + 1).filter(request => request.kind === signal.kind).length;
+  const group = label + (duplicates > 1 ? ' ' + index : '');
+  return all || GPIO.types[signal.kind].signals.length > 1 ? group + ' · ' + signal.name : group;
+}
+
+function describeAssignment(signal) {
+  const pin = signal.pin;
+  if (!pin) return signal.options.length ? 'Los GPIO compatibles están asignados a otras señales.' : 'Ningún GPIO cumple los filtros para esta señal.';
+  return [
+    signal.use === 'adc' ? pin.adc : '',
+    signal.use === 'adc' && pin.adcNote ? pin.adcNote : '',
+    signal.use === 'dac' ? 'DAC' + (pin.dac + 1) : '',
+    pin.inputOnly ? 'Solo entrada, sin pull interno.' : '',
+    ...pin.caution,
+    pin.irqNote
+  ].filter(Boolean).join(' ');
+}
+
+function calculate() {
+  result.replaceChildren();
+  copy.hidden = true;
+  copiedText = '';
+  let config;
+  try {
+    config = settings();
+    reference(config);
+    const chip = GPIO.chips[GPIO.boards[board.value].chip];
+    const invalid = [...new Set([...config.physical,...config.reserved])].filter(n => !chip.physical.includes(n));
+    if (invalid.length) throw new Error('GPIO inexistentes en este chip: ' + invalid.join(', ') + '. Revisa los números ingresados.');
+    if (board.value === 'clone' && !config.physical.length) throw new Error('Ingresa los GPIO visibles en tu placa para calcular una asignación.');
+    if (!requests.length) throw new Error('Agrega al menos una señal para recomendar pines.');
+  } catch (error) {
+    if (!config) byId('pin-table').replaceChildren();
+    byId('ref-note').textContent = 'Revisa la configuración del perfil seleccionado.';
+    status.textContent = error.message;
+    return;
+  }
+  byId('ref-note').textContent = 'Capacidades y restricciones del perfil seleccionado. Un bloqueo de ADC puede permitir el uso digital del mismo pin.';
+  const signals = GPIO.recommend(board.value, config, requests);
+  const assigned = signals.filter(signal => signal.pin).length;
+  status.textContent = assigned + ' de ' + signals.length + ' señales asignadas. ' + (assigned === signals.length
+    ? 'Cada GPIO se usa una sola vez.' : 'La asignación está incompleta con los filtros actuales.');
+  const table = node('table');
+  const header = table.createTHead().insertRow();
+  for (const title of ['Señal','GPIO propuesto','Alternativas libres']) {
+    const th = node('th',title);
+    th.scope = 'col';
+    header.append(th);
+  }
+  const body = table.createTBody();
+  for (const signal of signals) {
+    const row = body.insertRow();
+    const label = node('th', labelSignal(signal));
+    label.scope = 'row';
+    row.append(label);
+    const cell = row.insertCell();
+    cell.append(node('div',signal.pin ? 'GPIO ' + signal.pin.n : 'Sin asignar', signal.pin ? 'gpio' : ''));
+    const note = describeAssignment(signal);
+    if (note) cell.append(node('small', note));
+    row.insertCell().textContent = signal.alternatives.map(pin => pin.n + (pin.caution.length ? ' (revisar)' : '')).join(', ') || '—';
+  }
+  result.append(table, node('p','Las alternativas libres sirven para sustituir una señal a la vez. Si quieres usar varias, vuelve a comprobar que no se repitan los GPIO.', 'hint muted'));
+  copiedText = [GPIO.boards[board.value].name, status.textContent, ...signals.map(signal =>
+    labelSignal(signal, true) + ': ' + (signal.pin ? 'GPIO ' + signal.pin.n : 'sin asignar') +
+    (describeAssignment(signal) ? ' · ' + describeAssignment(signal) : ''))].join('\n');
+  copy.hidden = false;
+  copy.textContent = 'Copiar';
+}
+
+function renderRequests() {
+  const list = byId('signals');
+  list.replaceChildren();
+  requests.forEach((request, index) => {
+    const row = node('li');
+    const label = GPIO.types[request.kind].name;
+    const count = GPIO.types[request.kind].signals.length;
+    const remove = node('button','Quitar');
+    remove.type = 'button';
+    remove.setAttribute('aria-label','Quitar ' + label + ' de la fila ' + (index + 1));
+    remove.addEventListener('click', () => {
+      requests.splice(index,1);
+      renderRequests();
+      kind.focus();
+      calculate();
+    });
+    row.append(node('span', label),node('small',count + (count === 1 ? ' pin' : ' pines')),remove);
+    list.append(row);
+  });
+}
+
+function loadExample() {
+  requests.splice(0,requests.length,...['adc','adc','i2c','pwm'].map(kind => ({kind})));
+  byId('wifi').checked = true;
+  renderRequests();
+  calculate();
+}
+
+function updateBoard() {
+  const profile = GPIO.boards[board.value];
+  byId('board-note').textContent = profile.note;
+  byId('physical-field').hidden = board.value !== 'clone';
+  byId('usb-line').hidden = !GPIO.chips[profile.chip].usb.length;
+  calculate();
+}
+
+board.addEventListener('change',updateBoard);
+byId('planner').addEventListener('submit',event => {
+  event.preventDefault();
+  calculate();
+  status.setAttribute('tabindex','-1');
+  status.focus();
+});
+byId('planner').addEventListener('change',event => {
+  if (event.target !== board && event.target !== kind) calculate();
+});
+byId('filter').addEventListener('input',calculate);
+byId('add').addEventListener('click',() => {
+  if (requests.length >= 32) {
+    status.textContent = 'Puedes configurar hasta 32 grupos de señales.';
+    return;
+  }
+  requests.push({kind:kind.value});
+  renderRequests();
+  calculate();
+});
+byId('example').addEventListener('click',loadExample);
+copy.addEventListener('click',async () => {
+  try {
+    await navigator.clipboard.writeText(copiedText);
+    copy.textContent = 'Copiado';
+  } catch {
+    const text = node('textarea',copiedText);
+    text.readOnly = true;
+    text.setAttribute('aria-label','Asignación para copiar');
+    result.append(text);
+    text.select();
+  }
+});
+updateBoard();
+loadExample();
+</script>
+</body>
+</html>
